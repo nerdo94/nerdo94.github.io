@@ -181,6 +181,59 @@
             <p class="stack mono">FastAPI · Next.js · Qdrant · Docling · fastembed/ONNX · llama.cpp · Ollama · vLLM · Docker (5 services)</p>
           </article>
 
+          <!-- CHANGE DETECTION -->
+          <article class="project project--feature reveal" id="change-detection" data-tags="cv">
+            <div class="project__head">
+              <span class="tag tag--cv">Computer Vision</span>
+              <h3>Satellite change detection: from "did it change?" to "what did it become?"</h3>
+              <p class="project__one">Compares an old and a new satellite image of the same site, finds where the land changed, and tells whether it changed into a different land-cover class.</p>
+            </div>
+
+            <figure class="cd-figure">
+              <div class="cd-figure__grid">
+                <a class="cd-figure__item" href="assets/change_old.jpg" target="_blank" rel="noopener">
+                  <img src="assets/change_old.jpg" width="1280" height="720" loading="lazy" alt="Old satellite image: an industrial zone with a few warehouses and mostly bare land">
+                  <span class="cd-figure__label mono">t₁ · old image</span>
+                </a>
+                <a class="cd-figure__item" href="assets/change_new.jpg" target="_blank" rel="noopener">
+                  <img src="assets/change_new.jpg" width="1280" height="720" loading="lazy" alt="New satellite image of the same zone, now densely built with warehouses">
+                  <span class="cd-figure__label mono">t₂ · new image</span>
+                </a>
+                <a class="cd-figure__item cd-figure__item--out" href="assets/change_output.png" target="_blank" rel="noopener">
+                  <img src="assets/change_output.png" width="1280" height="720" loading="lazy" alt="Model output: white marks land that changed class, grey marks change within the same class, black marks no change">
+                  <span class="cd-figure__label mono">model output</span>
+                </a>
+              </div>
+              <figcaption class="cd-legend small">
+                <span><i class="sw sw--white" aria-hidden="true"></i><b>Exchange</b>: land-cover class changed (e.g. barren → building)</span>
+                <span><i class="sw sw--grey" aria-hidden="true"></i><b>Change</b> within the same class (e.g. a re-roofed building)</span>
+                <span><i class="sw sw--black" aria-hidden="true"></i><b>No change</b></span>
+              </figcaption>
+            </figure>
+
+            <div class="project__body">
+              <div>
+                <h4>How the approach evolved</h4>
+                <ol class="steps">
+                  <li><b>Binary change detection.</b> Benchmarked C-3PO, ChangeFormer and the multi-task-pretrained MTP ViT on change / no change. MTP won at <b>88.7 F1 / 80.2 mIoU</b> after experiments on cropping, normalisation and ViT-L scaling.</li>
+                  <li class="steps__fail"><b>Direct 3-class model (dropped).</b> Retrained MTP on no change / change / exchange. It kept confusing the exchange class, so I set this approach aside.</li>
+                  <li class="steps__win"><b>Model fusion (adopted).</b> The binary MTP mask finds <em>where</em> the land changed, and FTUNetFormer segments both images into 18 land-cover classes. Inside a changed area, two different classes mean an exchange. The output includes "from → to" transitions with pixel counts, percentages and a stacked-bar report.</li>
+                </ol>
+              </div>
+              <div>
+                <h4>Binary benchmark</h4>
+                <div class="mini-table" role="table" aria-label="Binary change detection model comparison">
+                  <div role="row" class="mini-table__h"><span role="columnheader">Model</span><span role="columnheader">F1</span><span role="columnheader">mIoU</span></div>
+                  <div role="row"><span role="cell">C-3PO</span><span role="cell">59.6</span><span role="cell">75.7</span></div>
+                  <div role="row"><span role="cell">ChangeFormer</span><span role="cell">86.4</span><span role="cell">76.8</span></div>
+                  <div role="row" class="is-best"><span role="cell">MTP ViT-B + UNet</span><span role="cell">88.7</span><span role="cell">80.2</span></div>
+                </div>
+                <p class="cd-note">Shipped as a Dockerised FastAPI service (CPU/GPU): before/after images in, change mask out.</p>
+              </div>
+            </div>
+            <p class="stack mono">PyTorch · open-cd · MMSegmentation · MTP ViT (RVSA) · FTUNetFormer · OpenCV · FastAPI · Docker</p>
+          </article>
+
           <!-- VOICE AGENT -->
           <article class="project reveal" data-tags="llm">
             <div class="project__head">
@@ -196,27 +249,6 @@
               <li>LLM-judged behavioural evals and CI (ruff + pytest); one-command Docker Compose stack</li>
             </ul>
             <p class="stack mono">LiveKit · Whisper · Ollama · Kokoro · Qdrant · FastEmbed · Docker · GitHub Actions</p>
-          </article>
-
-          <!-- CHANGE DETECTION -->
-          <article class="project reveal" data-tags="cv">
-            <div class="project__head">
-              <span class="tag tag--cv">Computer Vision</span>
-              <h3>Satellite change detection</h3>
-              <p class="project__one">Find what changed between two satellite images of the same site: industrial, urban and land-cover change.</p>
-            </div>
-            <div class="mini-table" role="table" aria-label="Change detection model comparison">
-              <div role="row" class="mini-table__h"><span role="columnheader">Model</span><span role="columnheader">F1</span><span role="columnheader">mIoU</span></div>
-              <div role="row"><span role="cell">C-3PO</span><span role="cell">59.6</span><span role="cell">75.7</span></div>
-              <div role="row"><span role="cell">ChangeFormer</span><span role="cell">86.4</span><span role="cell">76.8</span></div>
-              <div role="row" class="is-best"><span role="cell">MTP ViT-B + UNet</span><span role="cell">88.7</span><span role="cell">80.2</span></div>
-            </div>
-            <ul>
-              <li>Benchmarked CNN, transformer and multi-task-pretrained ViT (RVSA) approaches in open-cd and MMSeg</li>
-              <li>Took mIoU from 71.2 to 83.3 through cropping and normalisation experiments; scaled to ViT-L with AMP and gradient accumulation</li>
-              <li>Shipped as a Dockerised FastAPI service, CPU/GPU, that takes before/after images and returns a change mask</li>
-            </ul>
-            <p class="stack mono">PyTorch · open-cd · MMSegmentation · ViT · FastAPI · Docker</p>
           </article>
 
           <!-- AERIAL OBB -->
@@ -260,21 +292,6 @@
               <li>Speed/accuracy trade-off documented: UNetFormer is 4.3× faster for edge use</li>
             </ul>
             <p class="stack mono">PyTorch Lightning · Swin Transformer · timm · MLflow · FastAPI</p>
-          </article>
-
-          <!-- MULTICLASS CHANGE -->
-          <article class="project reveal" data-tags="cv">
-            <div class="project__head">
-              <span class="tag tag--cv">Computer Vision</span>
-              <h3>"From → to" land-cover change analytics</h3>
-              <p class="project__one">Fuses two models to answer not just <em>where</em> land changed but <em>what it became</em>.</p>
-            </div>
-            <ul>
-              <li>The MTP binary change mask gates FTUNetFormer 18-class masks of the old and new images</li>
-              <li>Outputs a class-transition mask, pixel counts and percentages per transition, an overlay, and a stacked-bar report</li>
-              <li>Turns two research models into a decision-ready analytics product</li>
-            </ul>
-            <p class="stack mono">Model fusion · OpenCV · NumPy · Matplotlib</p>
           </article>
 
           <!-- COGNITIVE -->
